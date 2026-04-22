@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="slides-format" content="viewport">
+  <title>ePlant Patent Briefing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --color-bg: #18181B;
+      --color-bg-deep: #0F1014;
+      --color-surface: #27272A;
+      --color-text: #F4F4F5;
+      --color-text-secondary: #D4D4D8;
+      --color-text-muted: #A1A1AA;
+      --color-accent-1: #F97316;
+      --color-accent-2: #14B8A6;
+      --color-accent-3: #FDE68A;
+      --color-glass-bg: rgba(255,255,255,0.06);
+      --color-glass-border: rgba(255,255,255,0.10);
+      --color-vignette: rgba(0,0,0,0.45);
+      --font-display: 'Archivo Black', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+    }
+  </style>
+  <style>
+    :root { --color-bg: #18181B; --color-text: #F4F4F5; --glow-color-rgb: 249,115,22; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { background: var(--color-bg); margin: 0; }
+    body { font-family: 'DM Sans', sans-serif; color: var(--color-text); overflow: hidden; height: 100vh; width: 100vw; }
+    .deck { width: 100vw; height: 100vh; position: relative; }
+    .slide { position: absolute; inset: 0; background: var(--color-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transform: scale(0.95); transition: opacity 0.7s ease, transform 0.7s ease; pointer-events: none; overflow: hidden; }
+    .slide.active { opacity: 1; transform: scale(1); pointer-events: all; }
+    .slide > .content { position: relative; z-index: 2; width: 100%; max-width: 1180px; padding: clamp(1.5rem, 4vw, 4rem); }
+    .nav-controls { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; z-index: 100; background: rgba(24,24,27,0.72); backdrop-filter: blur(10px); padding: 10px 24px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.10); }
+    .nav-btn { width: 40px; height: 40px; border: none; background: rgba(255,255,255,0.06); color: #F97316; border-radius: 50%; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .slide-dots { display: flex; gap: 8px; }
+    .slide-dots .dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.14); cursor: pointer; transition: 0.3s; }
+    .slide-dots .dot.active { background: #F97316; transform: scale(1.3); }
+    .slide-counter { font-size: 0.8rem; color: #A1A1AA; min-width: 48px; text-align: center; }
+    .reveal { opacity: 0; transform: translateY(20px); }
+    .gradient-mesh { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .blob { position: absolute; border-radius: 50%; filter: blur(80px); animation: float-slow 12s ease-in-out infinite; }
+    .blob:nth-child(2) { animation: float-drift 16s ease-in-out infinite; }
+    .blob:nth-child(3) { animation: float-slow 19s ease-in-out infinite reverse; }
+    @keyframes float-slow { 0% { transform: translate(0,0) scale(1);} 25% { transform: translate(60px,-40px) scale(1.1);} 50% { transform: translate(-40px,30px) scale(0.92);} 75% { transform: translate(40px,30px) scale(1.05);} 100% { transform: translate(0,0) scale(1);} }
+    @keyframes float-drift { 0% { transform: translate(0,0) scale(1);} 33% { transform: translate(-50px,-60px) scale(1.12);} 66% { transform: translate(30px,40px) scale(0.9);} 100% { transform: translate(0,0) scale(1);} }
+    .slide::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); background-size: 256px 256px; opacity: 0.03; mix-blend-mode: overlay; }
+    .slide::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,0.45) 100%); }
+    .kicker { letter-spacing: 0.18em; text-transform: uppercase; color: #A1A1AA; font-size: 0.8rem; }
+    .glass { background: rgba(255,255,255,0.06); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.10); border-radius: 24px; }
+    .metric { box-shadow: 0 0 0 1px rgba(255,255,255,0.06), 0 18px 40px rgba(0,0,0,0.20); }
+    .stat { text-shadow: 0 0 26px rgba(249,115,22,0.32); }
+    .pill { display:inline-block; padding: 0.4rem 0.75rem; border-radius: 999px; background: rgba(20,184,166,0.14); border:1px solid rgba(20,184,166,0.35); color:#CCFBF1; font-size:0.82rem; }
+    .risk-low { color:#86efac; }
+    .risk-med { color:#fde68a; }
+    .risk-high { color:#fca5a5; }
+    .matrix { display:grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 12px; }
+    .matrix > div { padding: 14px 16px; border-radius: 16px; background: rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); font-size:0.95rem; }
+    .small { font-size:0.82rem; color:#A1A1AA; }
+    .bar-track { background: rgba(255,255,255,0.08); border-radius: 999px; height: 18px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; width: 0%; background: linear-gradient(90deg, #F97316, #14B8A6); }
+    .table-like { display:grid; grid-template-columns: 1.1fr 1.1fr 0.9fr 1.4fr; gap: 12px; }
+    .table-like > div { padding: 14px 16px; background: rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.08); border-radius: 14px; }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body>
+<div class="mouse-spotlight" style="position:fixed;inset:0;z-index:99;pointer-events:none;"></div>
+<div class="deck">
+  <div class="slide active" data-slide="1">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:520px;height:520px;top:-120px;right:-120px;background:#F97316;opacity:.18"></div>
+      <div class="blob" style="width:320px;height:320px;bottom:-80px;left:-60px;background:#14B8A6;opacity:.16"></div>
+      <div class="blob" style="width:220px;height:220px;top:42%;left:14%;background:#FDE68A;opacity:.12"></div>
+    </div>
+    <canvas class="particle-canvas" style="position:absolute;inset:0;z-index:1"></canvas>
+    <div class="content text-center">
+      <div class="reveal" style="font-size:120px; margin-bottom:18px;">🌳</div>
+      <div class="kicker reveal">Executive briefing · ePlant patent landscape</div>
+      <h1 class="reveal" style="font-family:'Archivo Black',sans-serif; font-size:clamp(2.6rem,6vw,5.3rem); line-height:0.95; margin:18px auto 18px; max-width:1000px; background:linear-gradient(135deg,#F97316,#FDE68A,#14B8A6); -webkit-background-clip:text; background-clip:text; color:transparent;">What ePlant has actually protected — and where we can still compete</h1>
+      <p class="reveal" style="font-size:1.15rem; color:#D4D4D8; max-width:850px; margin:0 auto;">Focus: granted vs. published status, international family coverage, likely protected zones, and practical design-around paths for a competitor that does not want to license.</p>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="2">
+    <div class="gradient-mesh"><div class="blob" style="width:360px;height:360px;top:-90px;right:-80px;background:#F97316;opacity:.08"></div><div class="blob" style="width:260px;height:260px;bottom:-60px;left:-40px;background:#14B8A6;opacity:.07"></div></div>
+    <div class="content">
+      <div class="kicker reveal">Bottom line</div>
+      <h2 class="reveal" style="font-family:'Archivo Black',sans-serif;font-size:clamp(2rem,4vw,3.4rem);margin:10px 0 24px;">Executive takeaways</h2>
+      <div class="grid grid-cols-2 gap-6 mt-6">
+        <div class="glass metric p-8 reveal">
+          <div class="pill mb-4">Grant status</div>
+          <div class="stat" style="font-size:3rem;font-family:'Archivo Black',sans-serif;">US families show grant events</div>
+          <p style="margin-top:14px;color:#D4D4D8;">The two main ePlant families discussed — smart dendrometers and AI plant personas — appear to have at least one granted US member, not just published applications.</p>
+        </div>
+        <div class="glass metric p-8 reveal">
+          <div class="pill mb-4">Competitive read</div>
+          <div class="stat" style="font-size:3rem;font-family:'Archivo Black',sans-serif;">Risk is real, but avoidable</div>
+          <p style="margin-top:14px;color:#D4D4D8;">The likely risk zone is a trunk- or plant-attached dendrometer platform bundled with multiple sensors, wireless telemetry, and persona-style AI outputs. The cleanest path is a deliberate design-around rather than licensing.</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-5 mt-6">
+        <div class="glass p-6 reveal"><div class="small">Family count in scope</div><div class="stat" style="font-size:2.2rem;font-family:'Archivo Black',sans-serif;">2</div><div class="small">Core US families identified</div></div>
+        <div class="glass p-6 reveal"><div class="small">International spread</div><div class="stat" style="font-size:2.2rem;font-family:'Archivo Black',sans-serif;">10+</div><div class="small">Jurisdictions/publications across the dendrometer family</div></div>
+        <div class="glass p-6 reveal"><div class="small">Near-term priority</div><div class="stat" style="font-size:2.2rem;font-family:'Archivo Black',sans-serif;">Claims</div><div class="small">Obtain issued US claim sets and map against our architecture</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="3">
+    <div class="gradient-mesh"><div class="blob" style="width:420px;height:420px;top:-120px;right:-100px;background:#14B8A6;opacity:.09"></div><div class="blob" style="width:240px;height:240px;bottom:-40px;left:-30px;background:#F97316;opacity:.07"></div></div>
+    <div class="content">
+      <div class="kicker reveal">Portfolio map</div>
+      <h2 class="reveal" style="font-family:'Archivo Black',sans-serif;font-size:clamp(2rem,4vw,3.2rem);margin:10px 0 24px;">The two main ePlant families</h2>
+      <div class="table-like mt-8">
+        <div class="reveal"><strong>Family</strong></div>
+        <div class="reveal"><strong>Representative US publication</strong></div>
+        <div class="reveal"><strong>Status signal</strong></div>
+        <div class="reveal"><strong>What appears protected</strong></div>
+
+        <div class="reveal"><strong>Smart dendrometers</strong><div class="small mt-2">Core hardware / sensing platform</div></div>
+        <div class="reveal">US2025/0189292 A1</div>
+        <div class="reveal risk-med"><strong>Granted family</strong></div>
+        <div class="reveal">Plant-attached sensing hardware, dendrometric measurement, multi-sensor configurations, processor/power/wireless stack, growth and health monitoring workflows.</div>
+
+        <div class="reveal"><strong>Plant personas via AI</strong><div class="small mt-2">Software / UX layer</div></div>
+        <div class="reveal">US2024/0406125 A1</div>
+        <div class="reveal risk-med"><strong>Granted family</strong></div>
+        <div class="reveal">Transforming plant-sensor data into natural-language outputs and conversational plant-associated personas via AI / LLM style interfaces.</div>
+      </div>
+      <div class="glass p-5 mt-6 reveal"><strong>Important nuance:</strong> “Granted family” does not mean every publication is granted. It means at least one issued patent exists in the family while other members may still be pending or only published.</div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="4">
+    <div class="gradient-mesh"><div class="blob" style="width:420px;height:420px;top:-90px;right:-100px;background:#F97316;opacity:.09"></div><div class="blob" style="width:240px;height:240px;bottom:-40px;left:-30px;background:#14B8A6;opacity:.08"></div></div>
+    <div class="content">
+      <div class="kicker reveal">Granted vs published</div>
+      <h2 class="reveal" style="font-family:'Archivo Black',sans-serif;font-size:clamp(2rem,4vw,3.2rem);margin:10px 0 24px;">What appears granted today</h2>
+      <div class="grid grid-cols-2 gap-6 mt-6">
+        <div class="glass p-8 reveal">
+          <div class="pill mb-4">US hardware family</div>
+          <h3 style="font-size:1.5rem;font-family:'Archivo Black',sans-serif;">Smart dendrometers</h3>
+          <ul style="margin-top:18px; line-height:1.7; color:#D4D4D8; padding-left:18px;">
+            <li>US2025/0189292 A1 is a published US application.</li>
+            <li>Family records indicate a US grant event by 2025.</li>
+            <li>Implication: assume enforceable US claims exist now, with possible continuations still pending.</li>
+          </ul>
+        </div>
+        <div class="glass p-8 reveal">
+          <div class="pill mb-4">US software family</div>
+          <h3 style="font-size:1.5rem;font-family:'Archivo Black',sans-serif;">AI plant personas</h3>
+          <ul style="margin-top:18px; line-height:1.7; color:#D4D4D8; padding-left:18px;">
+            <li>US2024/0406125 A1 is a published US application.</li>
+            <li>Family data indicates a grant event recorded in late 2024.</li>
+            <li>Implication: assume at least one issued US patent exists around persona-style AI outputs.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-5 mt-6">
+        <div class="glass p-6 reveal"><div class="small">Published application</div><div style="font-size:1.1rem;color:#D4D4D8; margin-top:10px;">Signals disclosed scope, but not yet necessarily enforceable on its own.</div></div>
+        <div class="glass p-6 reveal"><div class="small">Granted patent</div><div style="font-size:1.1rem;color:#D4D4D8; margin-top:10px;">Enforceable claim set exists and must be treated as an FTO constraint.</div></div>
+        <div class="glass p-6 reveal"><div class="small">Action for us</div><div style="font-size:1.1rem;color:#D4D4D8; margin-top:10px;">Pull exact patent numbers and independent claims from USPTO before locking product architecture.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="5">
+    <div class="gradient-mesh"><div class="blob" style="width:360px;height:360px;top:-100px;right:-90px;background:#14B8A6;opacity:.08"></div><div class="blob" style="width:300px;height:300px;bottom:-80px;left:-80px;background:#FDE68A;opacity:.07"></div></div>
+    <div class="content">
+      <div class="kicker reveal">International footprint</div>
+      <h2 class="reveal" style="font-family:'Archivo Black',sans-serif;font-size:clamp(2rem,4vw,3.2rem);margin:10px 0 24px;">Where ePlant has filed beyond the US</h2>
+      <div class="grid grid-cols-2 gap-6 mt-6">
+        <div class="glass p-8 reveal">
+          <h3 style="font-size:1.35rem;font-family:'Archivo Black',sans-serif;">Smart dendrometers family</h3>
+          <p style="margin-top:14px;color:#D4D4D8;line-height:1.7;">Published family members include WO2023/034380 A1 and EP4396525 A1 / A4, plus CA3230358A1, KR20240054341A, AU2022338219A1, TW202328630A, MX2024002658A, JP2024534902A, and IL311168A.</p>
+          <div class="glass p-4 mt-4" style="background:rgba(20,184,166,0.08)">Commercially, this means ePlant appears to be building optional enforcement lanes in North America, Europe, and selected Asia-Pacific / LATAM jurisdictions.</div>
+        </div>
+        <div class="glass p-8 reveal">
+          <h3 style="font-size:1.35rem;font-family:'Archivo Black',sans-serif;">AI personas family</h3>
+          <p style="margin-top:14px;color:#D4D4D8;line-height:1.7;">Known publications include US2024/0406125 A1 and WO2024/249905 A1, indicating at minimum a US position and a PCT route preserving options for later national or regional entries.</p>
+          <div class="glass p-4 mt-4" style="background:rgba(249,115,22,0.08)">International risk may expand over time if ePlant continues national-phase prosecution in Europe or other strategic markets.</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-5 mt-6">
+        <div class="glass p-5 reveal"><strong>WO / PCT</strong><div class="small mt-2">Not a grant itself, but a placeholder preserving filing options internationally.</div></div>
+        <div class="glass p-5 reveal"><strong>EP</strong><div class="small mt-2">Current EP members appear published / under prosecution, not granted yet.</div></div>
+        <div class="glass p-5 reveal"><strong>Competitive implication</strong><div class="small mt-2">US is the immediate FTO pressure point; Europe could become more important later.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="6">
+    <div class="gradient-mesh"><div class="blob" style="width:420px;height:420px;top:-120px;right:-100px;background:#F97316;opacity:.08"></div><div class="blob" style="width:220px;height:220px;bottom:-40px;left:-20px;background:#14B8A6;opacity:.08"></div></div>
+    <div class="content">
+      <div class="kicker reveal">Protected zones</div>
+      <h2 class="reveal" style="font-family:'Archivo Black',sans-serif;font-size:clamp(2rem,4vw,3.2rem);margin:10px 0 24px;">What ePlant most likely controls</h2>
+      <div class="grid grid-cols-3 gap-5 mt-8">
+        <div class="glass p-7 reveal"><div style="font-size:2rem;margin-bottom:12px;">🔒</div><strong>Attached dendrometer hardware</strong><p class="mt-3" style="color:#D4D4D8;line-height:1.65;">A device attached to trunk, stem, vine, fruit, or similar plant part with sensor hardware purpose-built to track dimensional change and plant health.</p></div>
+        <div class="glass p-7 reveal"><div style="font-size:2rem;margin-bottom:12px;">📡</div><strong>Integrated IoT stack</strong><p class="mt-3" style="color:#D4D4D8;line-height:1.65;">Sensor + processor + power + wireless telemetry bundled into a field-deployable plant-monitoring platform.</p></div>
+        <div class="glass p-7 reveal"><div style="font-size:2rem;margin-bottom:12px;">🗣️</div><strong>Persona-style AI outputs</strong><p class="mt-3" style="color:#D4D4D8;line-height:1.65;">Transforming sensor data into natural-language outputs framed as a plant-associated persona or conversational experience.</p></div>
+      </div>
+      <div class="glass p-6 mt-6 reveal">
+        <strong>Working assumption for executives:</strong> the closer a competitor gets to a strap-on plant dendrometer with multiple environmental sensors, wireless backhaul, and a chatty AI plant interface, the more likely it is to drift into ePlant’s protected zone.
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="7">
+    <div class="gradient-mesh"><div class="blob" style="width:440px;height:440px;top:-120px;right:-100px;background:#14B8A6;opacity:.08"></div><div class="blob" style="width:220px;height:220px;bottom:-20px;left:-30px;background:#F97316;opacity:.08"></div></div>
+    <canvas class="particle-canvas-ambient" style="position:absolute;inset:0;z-index:1"></canvas>
+    <div class="content">
+      <div class="kicker reveal">Competitive map</div>
+      <h2 class="reveal" style="font-family:'Archivo Black',sans-serif;font-size:clamp(2rem,4vw,3.2rem);margin:10px 0 24px;">Where a competitor can still play</h2>
+      <div class="matrix mt-8">
+        <div class="reveal"><strong>Design axis</strong></div>
+        <div class="reveal"><strong>Closer to ePlant</strong></div>
+        <div class="reveal"><strong>Farther from ePlant</strong></div>
+        <div class="reveal"><strong>Better competitor posture</strong></div>
+
+        <div class="reveal">Attachment method</div>
+        <div class="reveal risk-high">Trunk-mounted, strapped or fastened dendrometer</div>
+        <div class="reveal risk-low">Non-contact optical / remote / separated modules</div>
+        <div class="reveal">Avoid single integrated trunk-attached package if possible</div>
+
+        <div class="reveal">Primary measured signal</div>
+        <div class="reveal risk-high">Diameter / dendrometric change</div>
+        <div class="reveal risk-low">Canopy, soil, microclimate, sap-adjacent indirect proxies</div>
+        <div class="reveal">Shift value prop to alternative signals and derived models</div>
+
+        <div class="reveal">System architecture</div>
+        <div class="reveal risk-med">All sensors + compute + radio in one plant device</div>
+        <div class="reveal risk-low">Distributed sensors, gateway-driven compute, modular stack</div>
+        <div class="reveal">Break apart integrated claim combinations</div>
+
+        <div class="reveal">User experience</div>
+        <div class="reveal risk-high">Plant persona / conversational plant voice</div>
+        <div class="reveal risk-low">Dashboards, alerts, agronomic scoring, irrigation recommendations</div>
+        <div class="reveal">Do not anthropomorphize outputs if avoidable</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="8">
+    <div class="gradient-mesh"><div class="blob" style="width:420px;height:420px;top:-120px;right:-100px;background:#F97316;opacity:.08"></div><div class="blob" style="width:280px;height:280px;bottom:-70px;left:-50px;background:#14B8A6;opacity:.07"></div></div>
+    <div class="content">
+      <div class="kicker reveal">FTO strategy</div>
+      <h2 class="reveal" style="font-family:'Archivo Black',sans-serif;font-size:clamp(2rem,4vw,3.2rem);margin:10px 0 24px;">Practical design-around options</h2>
+      <div class="grid grid-cols-2 gap-6 mt-6">
+        <div class="glass p-8 reveal">
+          <h3 style="font-size:1.4rem;font-family:'Archivo Black',sans-serif;">Lower-risk product directions</h3>
+          <ul style="margin-top:16px; padding-left:18px; color:#D4D4D8; line-height:1.8;">
+            <li>Use remote or non-contact sensing rather than a plant-fastened dendrometer device.</li>
+            <li>Center the system on soil, canopy, climate, or irrigation-control intelligence instead of trunk diameter.</li>
+            <li>Split sensing and communications into separate modules to avoid an all-in-one claimed package.</li>
+            <li>Present outputs as analytics, scores, or recommendations rather than a plant “talking.”</li>
+          </ul>
+        </div>
+        <div class="glass p-8 reveal">
+          <h3 style="font-size:1.4rem;font-family:'Archivo Black',sans-serif;">Higher-risk product directions</h3>
+          <ul style="margin-top:16px; padding-left:18px; color:#D4D4D8; line-height:1.8;">
+            <li>Tree- or vine-attached dendrometer with environmental sensors and onboard wireless.</li>
+            <li>Integrated plant health device marketed as direct growth / water-stress insight from trunk-size changes.</li>
+            <li>LLM feature that speaks in first person as the plant or tree.</li>
+            <li>Near-copy of TreeTag-like packaging and workflow.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="glass p-6 mt-6 reveal"><strong>Best competitive posture:</strong> win on agronomic insight, irrigation economics, workflow integration, and analytics UX — not on mimicking ePlant’s exact sensing modality or persona layer.</div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="9">
+    <div class="gradient-mesh"><div class="blob" style="width:410px;height:410px;top:-100px;right:-110px;background:#14B8A6;opacity:.08"></div><div class="blob" style="width:240px;height:240px;bottom:-30px;left:-20px;background:#FDE68A;opacity:.08"></div></div>
+    <div class="content">
+      <div class="kicker reveal">Risk scoring</div>
+      <h2 class="reveal" style="font-family:'Archivo Black',sans-serif;font-size:clamp(2rem,4vw,3.2rem);margin:10px 0 24px;">Illustrative competitor risk ladder</h2>
+      <div class="grid grid-cols-3 gap-6 mt-8">
+        <div class="glass p-8 reveal metric">
+          <div class="pill mb-4" style="background:rgba(34,197,94,0.14);border-color:rgba(34,197,94,0.35);color:#DCFCE7;">Lower risk</div>
+          <div class="stat" style="font-size:2.6rem;font-family:'Archivo Black',sans-serif;">25%</div>
+          <p class="mt-3" style="color:#D4D4D8;line-height:1.6;">Distributed sensors, no dendrometer, no persona AI, value centered on dashboards and irrigation optimization.</p>
+        </div>
+        <div class="glass p-8 reveal metric">
+          <div class="pill mb-4" style="background:rgba(245,158,11,0.14);border-color:rgba(245,158,11,0.35);color:#FEF3C7;">Medium risk</div>
+          <div class="stat" style="font-size:2.6rem;font-family:'Archivo Black',sans-serif;">55%</div>
+          <p class="mt-3" style="color:#D4D4D8;line-height:1.6;">Plant-adjacent sensing with some overlapping telemetry concepts, but materially different attachment, data source, or system modularity.</p>
+        </div>
+        <div class="glass p-8 reveal metric">
+          <div class="pill mb-4" style="background:rgba(239,68,68,0.14);border-color:rgba(239,68,68,0.35);color:#FEE2E2;">Higher risk</div>
+          <div class="stat" style="font-size:2.6rem;font-family:'Archivo Black',sans-serif;">80%+</div>
+          <p class="mt-3" style="color:#D4D4D8;line-height:1.6;">Tree-mounted dendrometer platform with integrated sensors, radio, and natural-language “plant voice” outputs.</p>
+        </div>
+      </div>
+      <div class="mt-8 grid grid-cols-[180px_1fr_60px] gap-4 items-center reveal">
+        <div>Proximity to ePlant archetype</div><div class="bar-track"><div class="bar-fill" data-width="82"></div></div><div>High</div>
+      </div>
+      <div class="mt-4 grid grid-cols-[180px_1fr_60px] gap-4 items-center reveal">
+        <div>Ability to design around</div><div class="bar-track"><div class="bar-fill" data-width="68"></div></div><div>Good</div>
+      </div>
+      <div class="mt-4 grid grid-cols-[180px_1fr_60px] gap-4 items-center reveal">
+        <div>Need for exact claim review</div><div class="bar-track"><div class="bar-fill" data-width="95"></div></div><div>Max</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="10">
+    <div class="gradient-mesh"><div class="blob" style="width:430px;height:430px;top:-120px;right:-100px;background:#F97316;opacity:.08"></div><div class="blob" style="width:250px;height:250px;bottom:-40px;left:-20px;background:#14B8A6;opacity:.08"></div></div>
+    <div class="content">
+      <div class="kicker reveal">Decision framework</div>
+      <h2 class="reveal" style="font-family:'Archivo Black',sans-serif;font-size:clamp(2rem,4vw,3.2rem);margin:10px 0 24px;">Recommended next steps for the company</h2>
+      <div class="grid grid-cols-2 gap-6 mt-8">
+        <div class="glass p-8 reveal">
+          <h3 style="font-size:1.45rem;font-family:'Archivo Black',sans-serif;">Immediate</h3>
+          <ol style="margin-top:16px; padding-left:20px; color:#D4D4D8; line-height:1.8;">
+            <li>Pull the exact issued US patent numbers tied to the two ePlant families.</li>
+            <li>Review only the independent claims first; that gives the fastest executive-level risk picture.</li>
+            <li>Freeze product concepts that look too close to tree-attached dendrometer + persona AI combinations.</li>
+          </ol>
+        </div>
+        <div class="glass p-8 reveal">
+          <h3 style="font-size:1.45rem;font-family:'Archivo Black',sans-serif;">Next 30–45 days</h3>
+          <ol style="margin-top:16px; padding-left:20px; color:#D4D4D8; line-height:1.8;">
+            <li>Run a formal claim chart against our proposed architecture with counsel.</li>
+            <li>Choose one design-around path and bake it into product requirements.</li>
+            <li>Monitor EP and PCT follow-on prosecution for expanding international risk.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="grid grid-cols-3 gap-5 mt-6">
+        <div class="glass p-5 reveal"><strong>Do</strong><div class="small mt-2">Compete on data models, modularity, and irrigation outcomes.</div></div>
+        <div class="glass p-5 reveal"><strong>Do not</strong><div class="small mt-2">Assume “published” means non-enforceable once the family shows grant activity.</div></div>
+        <div class="glass p-5 reveal"><strong>Board message</strong><div class="small mt-2">There is room to compete without licensing, but only with disciplined technical differentiation.</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="slide" data-slide="11">
+    <div class="gradient-mesh">
+      <div class="blob" style="width:520px;height:520px;top:-120px;right:-120px;background:#14B8A6;opacity:.18"></div>
+      <div class="blob" style="width:330px;height:330px;bottom:-70px;left:-50px;background:#F97316;opacity:.16"></div>
+      <div class="blob" style="width:240px;height:240px;top:40%;left:18%;background:#FDE68A;opacity:.12"></div>
+    </div>
+    <canvas class="particle-canvas" style="position:absolute;inset:0;z-index:1"></canvas>
+    <div class="content text-center">
+      <div class="reveal" style="font-size:116px; margin-bottom:12px;">📈</div>
+      <div class="kicker reveal">Closing view</div>
+      <h2 class="reveal" style="font-family:'Archivo Black',sans-serif;font-size:clamp(2.6rem,6vw,4.8rem);line-height:0.95; margin:12px auto 18px; max-width:980px; background:linear-gradient(135deg,#F97316,#FDE68A,#14B8A6); -webkit-background-clip:text; background-clip:text; color:transparent;">Compete around the claims — not around the branding</h2>
+      <p class="reveal" style="font-size:1.1rem; color:#D4D4D8; max-width:850px; margin:0 auto;">ePlant appears to hold real US protection in both sensing hardware and AI interface layers. The winning strategy is to differentiate the sensing modality, system architecture, and user experience before product commitments are locked.</p>
+    </div>
+  </div>
+</div>
+<div class="nav-controls">
+  <button class="nav-btn" onclick="changeSlide(-1)">&#8249;</button>
+  <div class="slide-dots" id="dots"></div>
+  <button class="nav-btn" onclick="changeSlide(1)">&#8250;</button>
+  <span class="slide-counter" id="counter">1 / 11</span>
+</div>
+<script>
+let current = 1;
+const total = document.querySelectorAll('.slide').length;
+const dotsContainer = document.getElementById('dots');
+const counter = document.getElementById('counter');
+for (let i = 1; i <= total; i++) { const dot = document.createElement('div'); dot.className = 'dot' + (i === 1 ? ' active' : ''); dot.onclick = () => goToSlide(i); dotsContainer.appendChild(dot); }
+function goToSlide(n) { const prev = document.querySelector('.slide.active'); const next = document.querySelector(`.slide[data-slide="${n}"]`); if (prev) prev.classList.remove('active'); if (next) { next.classList.add('active'); animateSlide(next); } current = n; updateNav(); }
+function changeSlide(dir) { let next = current + dir; if (next < 1) next = total; if (next > total) next = 1; goToSlide(next); }
+function updateNav() { document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i + 1 === current)); counter.textContent = current + ' / ' + total; }
+document.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); } });
+let touchStartX = 0; document.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }); document.addEventListener('touchend', (e) => { const diff = touchStartX - e.changedTouches[0].clientX; if (Math.abs(diff) > 50) changeSlide(diff > 0 ? 1 : -1); });
+function animateSlide(slide) {
+  slide.querySelectorAll('.reveal').forEach((el, i) => { el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = 'translateY(20px)'; el.offsetHeight; const delay = i * 0.08; el.style.transition = `opacity 0.35s ease ${delay}s, transform 0.35s ease ${delay}s`; el.style.opacity = '1'; el.style.transform = 'translateY(0px)'; });
+  animateSlideEffects(slide);
+}
+function animateSlideEffects(slide) {
+  slide.querySelectorAll('.bar-fill:not(.fill-init)').forEach((bar, i) => { bar.classList.add('fill-init'); bar.style.width = '0%'; bar.style.transition = `width 0.7s ease ${i * 0.12}s`; bar.offsetHeight; bar.style.width = bar.dataset.width + '%'; });
+}
+document.addEventListener('mousemove', (e) => { const spotlight = document.querySelector('.mouse-spotlight'); if (spotlight) spotlight.style.background = `radial-gradient(600px circle at ${e.clientX}px ${e.clientY}px, rgba(249,115,22,0.06), transparent 40%)`; });
+window.initParticles = function(canvas, options) { if (!canvas) return; const ctx = canvas.getContext('2d'); canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; const interactive = options.interactive !== false; const count = options.count || (interactive ? 50 : 18); let mx = -1000, my = -1000; const particles = Array.from({ length: count }, () => ({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3, size: Math.random() * 2.5 + 0.8, alpha: Math.random() * 0.35 + 0.1 })); if (interactive) { canvas.addEventListener('mousemove', (e) => { const rect = canvas.getBoundingClientRect(); mx = e.clientX - rect.left; my = e.clientY - rect.top; }); canvas.addEventListener('mouseleave', () => { mx = -1000; my = -1000; }); } (function animate() { ctx.clearRect(0,0,canvas.width,canvas.height); particles.forEach(p => { if (interactive) { const dx = p.x - mx, dy = p.y - my, dist = Math.sqrt(dx*dx + dy*dy) || 1; if (dist < 120) { const force = (120 - dist) / 120 * 2; p.vx += (dx / dist) * force * 0.1; p.vy += (dy / dist) * force * 0.1; } } p.vx *= 0.98; p.vy *= 0.98; p.x += p.vx; p.y += p.vy; if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0; if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fillStyle = `rgba(249,115,22,${p.alpha})`; ctx.fill(); }); requestAnimationFrame(animate); })(); };
+document.querySelectorAll('.particle-canvas').forEach(c => window.initParticles(c, { interactive: true, count: 50 }));
+document.querySelectorAll('.particle-canvas-ambient').forEach(c => window.initParticles(c, { interactive: false, count: 18 }));
+try { animateSlide(document.querySelector('.slide.active')); } catch(e) {}
+</script>
+</body>
+</html>
